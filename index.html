@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что такое текст</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE    everyday learning for 2nd graders on the classroom board: bright, friendly, very large and bold
+   IDEA     a reading page from an exercise book: the text sits on ruled lines, each part starts with a red-line indent
+   PICTURE  the text itself, as large as the board allows; fireworks burst over it on every right answer
+   COLOUR   blue cover and ruling, cream paper, green «Верно!», red mistakes, yellow main buttons
+   TYPE     Nunito 700–900 everywhere: tasks, texts and buttons
+   LAYOUT   prompt on top, the page with the text on the left, answers and feedback in the right column (stacked on phones) */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6eefa,#0a1226);--cover:light-dark(#1e44b8,#132a6b);--panel:light-dark(#ffffff,#101d3a);
+--ink:light-dark(#16213d,#e7edfb);--soft:light-dark(#53607c,#a9b6d3);--line:light-dark(#c9d6ea,#2a3c63);
+--red:light-dark(#d9332a,#ff7d72);--green:light-dark(#12994a,#46d483);--amber:light-dark(#d97b00,#ffbd45);
+--yel:#ffd23f;--yel2:#f2bd12;--paper:#fffdf6;--text:#16213d;--rule:#c4d3f2;--mark:#ffe680;--fs:30px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:700 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+/* шапка */
+.cover{background:var(--cover);padding:10px max(2vw,14px);display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.label{background:#fff;color:#16213d;border-radius:12px;padding:6px 16px 8px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.label h1{margin:0;font-size:clamp(20px,2.2vw,60px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.tabs{display:flex;background:rgba(255,255,255,.12);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.tab{border:0;background:none;border-radius:10px;padding:8px 12px;font-weight:900;font-size:clamp(14px,1.2vw,40px);min-height:44px;color:#fff}
+.tab[aria-selected=true]{background:#fff;color:#16213d}
+.icons{margin-left:auto;display:flex;gap:8px}
+.ib{width:clamp(40px,3vw,96px);height:clamp(40px,3vw,96px);border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.ib svg{width:58%;height:58%}
+.ib[aria-pressed=false]{opacity:.5}
+/* задание */
+.wrap{padding:12px max(2vw,14px) 14px}
+.task{display:grid;gap:10px}
+.prompt{margin:0;font-size:clamp(24px,2.2vw,84px);font-weight:900;line-height:1.2}
+.prog{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-weight:900;color:var(--soft);font-size:clamp(18px,1.35vw,54px)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:clamp(14px,1vw,40px);height:clamp(14px,1vw,40px);border-radius:50%;border:2px solid var(--line);background:var(--panel)}
+.dot.cur{border-color:var(--cover);box-shadow:0 0 0 2px var(--cover) inset}.dot.ok{background:var(--green);border-color:var(--green)}.dot.no{background:var(--red);border-color:var(--red)}
+/* лист с текстом: строки текста лежат на линейке */
+.sheet{background:var(--paper);color:var(--text);border-radius:18px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 10px 30px rgba(22,33,61,.12);padding:calc(var(--fs)*.7) calc(var(--fs)*1.1);font-size:var(--fs);position:relative;overflow:hidden}
+.in{line-height:1.6em;background-image:linear-gradient(to bottom,transparent calc(100% - 2px),var(--rule) 0);background-size:100% 1.6em}
+.in p{margin:0;text-indent:1.6em}
+.ttl{text-align:center;font-weight:900;min-height:1.6em;color:var(--cover)}
+.ttl .blank{display:inline-block;min-width:6em;border-bottom:3px dashed #9fb3dc;line-height:1.1}
+.ttl .got{animation:pop .5s ease-out}
+mark{background:var(--mark);color:inherit;border-radius:.2em;box-shadow:0 0 0 .12em var(--mark);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.in p.dim{opacity:.55}
+/* «Собери текст»: части — карточки */
+.parts{display:flex;flex-direction:column;gap:.45em;line-height:1.45}
+.part{display:flex;align-items:flex-start;gap:.5em;width:100%;text-align:left;border:3px solid #c8d5ef;background:#fff;border-radius:.45em;padding:.3em .5em;color:var(--text);font-weight:700;font-size:1em;line-height:1.45}
+.part .n{flex:none;width:1.45em;height:1.45em;border-radius:50%;display:grid;place-items:center;background:#e3eaf8;color:#4a5878;font-size:.8em;font-weight:900;margin-top:.12em}
+.part .tx{text-indent:1.2em}
+.part.done{border-color:var(--green);background:#ecfaf1;cursor:default}
+.part.done .n{background:var(--green);color:#fff}
+.part .tag{display:block;text-indent:0;font-size:.62em;font-weight:900;color:var(--green);line-height:1.3}
+.part.bad{border-color:var(--red);background:#fdeceb;animation:shake .45s}
+/* ответы и отзыв */
+.side{display:flex;flex-direction:column;gap:12px}
+.actions{display:flex;flex-direction:column;gap:10px}
+.btn{min-height:clamp(60px,5vw,190px);border-radius:16px;border:3px solid var(--line);background:var(--panel);font-weight:900;padding:8px 14px;font-size:clamp(20px,1.7vw,64px);line-height:1.15;text-align:center}
+.btn small{display:block;font-size:.72em;font-weight:800;color:var(--soft)}
+.btn.main{background:var(--yel);border-color:var(--yel2);color:#16213d;box-shadow:0 4px 0 var(--yel2)}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}.btn.ok small{color:#e3ffe9}
+.btn.bad{border-color:var(--red);background:light-dark(#fdeceb,#3a1a1f);animation:shake .45s}
+.btn:disabled{cursor:default}.btn:disabled:not(.ok){opacity:.55}
+.fb{font-size:clamp(19px,1.45vw,56px);font-weight:800;line-height:1.3;display:flex;gap:10px;align-items:flex-start}
+.fb:empty{display:none}
+.owl{flex:none;width:clamp(44px,3.4vw,130px);height:clamp(44px,3.4vw,130px)}
+.badge{display:inline-block;font-weight:900;border-radius:10px;padding:0 10px;margin-bottom:4px;color:#fff}
+.badge.ok{background:var(--green)}.badge.no{background:var(--red)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+/* широкий экран (доска): текст слева, ответы справа */
+@media(min-width:900px){
+  .task{grid-template-columns:minmax(0,1fr) clamp(250px,25vw,1000px);grid-template-areas:"prompt prompt" "sheet prog" "sheet side";grid-template-rows:auto auto 1fr;column-gap:18px;align-items:start}
+  #prompt{grid-area:prompt}.prog{grid-area:prog}#sheet{grid-area:sheet}.side{grid-area:side;align-self:stretch;justify-content:flex-end}
+}
+@media(max-width:600px){.cover{gap:8px}.label h1{font-size:20px}.tab{padding:7px 8px;font-size:14px}.prompt{font-size:21px}}
+/* правила */
+.rules{border:0;border-radius:20px;padding:0;width:min(1200px,94vw);max-height:90vh;background:var(--panel);color:var(--ink);font-size:clamp(18px,1.5vw,48px)}
+.rules::backdrop{background:rgba(10,18,38,.55)}
+.rules .rin{padding:18px 22px}
+.rules h2{margin:0 0 8px;font-size:1.3em;font-weight:900}
+.rule{display:grid;grid-template-columns:1.7em minmax(0,1fr);gap:10px;padding:10px 0;border-top:2px solid var(--line)}
+.rn{width:1.6em;height:1.6em;border-radius:50%;background:var(--cover);color:#fff;display:grid;place-items:center;font-weight:900}
+.rule p{margin:0;font-weight:900}.rule small{display:block;font-size:.85em;font-weight:700;color:var(--soft)}
+.rule b.k{color:var(--cover)}
+.x{float:right;border:0;background:none;font-size:1.4em;line-height:1;padding:4px 8px}
+/* итог раунда */
+.win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,18,38,.45);z-index:20}
+.win[hidden]{display:none}
+.wcard{background:var(--panel);color:var(--ink);border-radius:24px;padding:24px 32px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .5s ease-out;width:min(640px,92vw)}
+.wok{margin:0;font-size:clamp(40px,4.5vw,150px);font-weight:900;color:var(--green);line-height:1.1}
+.stars{font-size:clamp(40px,4vw,130px);letter-spacing:.1em;color:#f5b301;line-height:1.1}
+.wsub{margin:6px 0 14px;font-size:clamp(24px,1.9vw,66px);font-weight:900}
+.wbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@media(prefers-reduced-motion:reduce){.btn.bad,.part.bad,.wcard,.ttl .got{animation:none}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="label"><h1>Что такое текст</h1></div>
+  <nav class="tabs" role="tablist" aria-label="Задания">
+    <button class="tab" role="tab" data-m="text">Текст или нет?</button>
+    <button class="tab" role="tab" data-m="title">Заголовок</button>
+    <button class="tab" role="tab" data-m="type">Типы текстов</button>
+    <button class="tab" role="tab" data-m="parts">Части текста</button>
+  </nav>
+  <div class="icons">
+    <button class="ib" id="rl" aria-label="Правила" title="Правила"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg></button>
+    <button class="ib" id="snd" aria-pressed="true" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+    <button class="ib" id="fs" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="task">
+    <p class="prompt" id="prompt"></p>
+    <div class="prog"><span id="count"></span><span class="dots" id="dots" aria-hidden="true"></span></div>
+    <div class="sheet" id="sheet"></div>
+    <aside class="side"><div class="fb" id="fb" aria-live="polite"></div><div class="actions" id="actions"></div></aside>
+  </section>
+</main>
+<dialog class="rules" id="rules" aria-label="Правила">
+  <div class="rin">
+    <button class="x" id="rlx" aria-label="Закрыть">✕</button>
+    <h2>Запомни!</h2>
+    <div class="rule"><span class="rn">1</span><div><p>Текст — это несколько предложений, связанных между собой по смыслу.</p><small>Все предложения говорят об одном и идут по порядку. Если предложения говорят о разном — это не текст.</small></div></div>
+    <div class="rule"><span class="rn">2</span><div><p>У текста есть тема — о ком или о чём говорится в тексте.</p><small>Заголовок — это название текста. Он подходит ко всему тексту и подсказывает его тему.</small></div></div>
+    <div class="rule"><span class="rn">3</span><div><p>Части текста: <b class="k">начало</b>, <b class="k">основная часть</b>, <b class="k">концовка</b>.</p><small>Начало — с чего всё началось. Основная часть — самое главное. Концовка — чем всё закончилось. Каждая часть пишется с красной строки.</small></div></div>
+    <div class="rule"><span class="rn">4</span><div><p><b class="k">Повествование</b> рассказывает о событиях по порядку.</p><small>Спроси: что произошло? Что было сначала, что потом?</small></div></div>
+    <div class="rule"><span class="rn">5</span><div><p><b class="k">Описание</b> рассказывает, какой предмет.</p><small>Спроси: какой? какая? какое? какие?</small></div></div>
+    <div class="rule"><span class="rn">6</span><div><p><b class="k">Рассуждение</b> объясняет, почему так бывает.</p><small>Спроси: почему? В рассуждении есть слова «потому что», «поэтому».</small></div></div>
+  </div>
+</dialog>
+<div class="win" id="win" hidden role="dialog" aria-modal="true" aria-labelledby="wok">
+  <div class="wcard"><p class="wok" id="wok">Молодец!</p><div class="stars" id="stars"></div><p class="wsub" id="wsub"></p><div class="wbtns" id="wbtns"></div></div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+{
+/* ================= задания ================= */
+/* 1. Текст или нет: s — предложения, text — связаны ли по смыслу, about — о чём говорится */
+const TEXTS = [
+  { s: 'Наступила весна. Солнце пригревает всё сильнее. С крыш звенит весёлая капель. На проталинах появились первые подснежники.', text: true, about: 'о весне' },
+  { s: 'Наступила весна. Папа починил велосипед. В аквариуме плавают рыбки. Завтра мы пойдём в театр.', text: false, about: 'о весне, о велосипеде, о рыбках, о театре' },
+  { s: 'У Кати живёт щенок Тузик. Он весёлый и игривый. Тузик любит бегать за мячиком. Каждый вечер Катя гуляет с ним в парке.', text: true, about: 'о щенке Тузике' },
+  { s: 'Щенок спит на коврике. В лесу выросли грибы. Мама испекла пирог. Самолёт летит высоко в небе.', text: false, about: 'о щенке, о грибах, о пироге, о самолёте' },
+  { s: 'Ночью выпал первый снег. Утром ребята выбежали во двор. Они лепили снеговика и катались с горки. Домой все вернулись румяные и весёлые.', text: true, about: 'о том, как ребята гуляли в первый снег' },
+  { s: 'На ветке сидит воробей. Коля решает задачу. Река покрылась льдом. В магазине продают яблоки.', text: false, about: 'о воробье, о задаче, о реке, о яблоках' },
+  { s: 'Мама подарила Оле аквариум. В нём плавают две золотые рыбки. Каждое утро Оля кормит рыбок. Рыбки быстро подплывают к корму.', text: true, about: 'об Олиных рыбках' },
+  { s: 'Осенью в саду поспели яблоки. Мы с дедушкой собирали их в корзины. Самые красивые яблоки мы отнесли бабушке. Она сварила из них вкусное варенье.', text: true, about: 'о том, как собирали яблоки' },
+  { s: 'В нашем классе живёт попугай Кеша. Он зелёный, с жёлтым хохолком. Кеша умеет говорить «привет». Ребята каждый день наливают ему воду и насыпают корм.', text: true, about: 'о попугае Кеше' },
+  { s: 'Летом мы ездили на море. Каждый день мы купались и загорали. Я научился плавать и нырять. Мне очень понравилось на море.', text: true, about: 'о поездке на море' },
+  { s: 'Вечером пошёл сильный дождь. По улицам побежали ручьи. Люди раскрыли зонтики и спешили домой. К ночи дождь закончился.', text: true, about: 'о вечернем дожде' },
+  { s: 'Мой брат Саша учится в первом классе. Он уже умеет читать и писать. Больше всего Саша любит уроки рисования. Дома он рисует для мамы картинки.', text: true, about: 'о брате Саше' },
+  { s: 'В лесу появились первые грибы. Под берёзами выросли подберёзовики. Под ёлками прячутся рыжики. Грибники приходят в лес с корзинками.', text: true, about: 'о грибах в лесу' },
+  { s: 'Мама варит суп. На улице идёт снег. Кошка поймала мышку. Я люблю читать сказки.', text: false, about: 'о супе, о снеге, о кошке, о сказках' },
+  { s: 'Петя купил новый мяч. Ласточки улетели на юг. В вазе стоят ромашки. Бабушка вяжет носки.', text: false, about: 'о мяче, о ласточках, о ромашках, о носках' },
+  { s: 'Солнце светит ярко. В нашем классе двадцать парт. Медведь спит в берлоге. Папа работает водителем.', text: false, about: 'о солнце, о партах, о медведе, о папиной работе' },
+  { s: 'Утром прошёл дождь. Таня нарисовала кошку. Поезд прибыл на станцию. На обед были макароны.', text: false, about: 'о дожде, о рисунке, о поезде, об обеде' },
+  { s: 'Белка грызёт орехи. Скоро Новый год. Дедушка читает газету. В море плавают дельфины.', text: false, about: 'о белке, о Новом годе, о газете, о дельфинах' },
+  { s: 'Ребята играют в футбол. Цветы нужно поливать. Луна светит ночью. У Маши новое платье.', text: false, about: 'о футболе, о цветах, о луне, о платье' },
+  { s: 'Гуси щиплют траву. Вова решил трудный пример. На окне стоит кактус. Завтра будет мороз.', text: false, about: 'о гусях, о примере, о кактусе, о морозе' },
+];
+/* 2. Заголовок: ok — номер подходящего заголовка */
+const TITLES = [
+  { s: 'Белка живёт в дупле старой ели. Летом она собирает орехи и грибы. Грибы белка сушит на сучках, а орехи прячет в кладовые. Зимой у белки всегда есть запасы.', o: ['Белкины запасы', 'Старая ель', 'Зимний лес'], ok: 0, why: 'Весь текст о том, как белка делает запасы на зиму.' },
+  { s: 'Вчера мы всем классом сажали деревья у школы. Мальчики копали ямки. Девочки поливали саженцы. Теперь у школы растут молодые липы.', o: ['Наши девочки', 'Мы сажали деревья', 'Летний дождь'], ok: 1, why: 'Весь текст о том, как ребята сажали деревья.' },
+  { s: 'Мой дедушка — пчеловод. У него на пасеке десять ульев. Каждое утро дедушка проверяет, как живут пчёлы. Осенью он угощает нас душистым мёдом.', o: ['Осень', 'Как варят варенье', 'Дедушкина пасека'], ok: 2, why: 'Весь текст о дедушке и его пчёлах.' },
+  { s: 'Зимой птицам трудно найти корм. Мы с папой сделали кормушку и повесили её у окна. Каждый день мы насыпаем в неё семечки и крошки. К нам прилетают синицы и воробьи.', o: ['Наша кормушка', 'Окно', 'Весенние птицы'], ok: 0, why: 'Весь текст о кормушке для птиц.' },
+  { s: 'Ёжик весь день спал под кустом. Вечером он отправился на охоту. Ёжик нашёл жука и двух гусениц. Сытый, он вернулся домой только утром.', o: ['Жук', 'Ночная охота ёжика', 'Как ёжик спит зимой'], ok: 1, why: 'Весь текст о том, как ёжик охотился ночью.' },
+  { s: 'Наша Мурка очень любит спать. Днём она дремлет на подоконнике. Вечером Мурка забирается ко мне на колени. А ночью спит в ногах у бабушки.', o: ['Мурка-соня', 'Подоконник', 'Бабушкины очки'], ok: 0, why: 'Весь текст о том, как Мурка любит спать.' },
+  { s: 'Вчера Петя пришёл из школы с пятёркой. Он получил её за диктант. Мама похвалила Петю. Вечером вся семья поздравляла его.', o: ['Мама', 'Петина пятёрка', 'Школьный обед'], ok: 1, why: 'Весь текст о пятёрке, которую получил Петя.' },
+  { s: 'Весной на старой яблоне распустились цветы. Белые лепестки покрыли все ветки. Над яблоней кружились пчёлы. Летом здесь будет много яблок.', o: ['Пчёлы', 'Осенний сад', 'Яблоня цветёт'], ok: 2, why: 'Весь текст о цветущей яблоне.' },
+  { s: 'На речке мальчики построили плот. Они связали брёвна верёвкой. Потом поставили на плот мачту с флажком. Плот получился крепким и хорошо держался на воде.', o: ['Мальчики строят плот', 'Верёвка', 'Зимняя рыбалка'], ok: 0, why: 'Весь текст о том, как мальчики строили плот.' },
+  { s: 'Зимой на окнах появляются узоры. Их рисует мороз. Узоры похожи на листья, звёзды и пёрышки. Утром дети любуются морозными рисунками.', o: ['Дети', 'Морозные узоры', 'Летний день'], ok: 1, why: 'Весь текст об узорах, которые рисует мороз.' },
+  { s: 'У Димы есть велосипед. Он синий, с блестящим звонком. Каждый день Дима катается на нём во дворе. Велосипед — его самый любимый подарок.', o: ['Звонок', 'Зимние забавы', 'Димин велосипед'], ok: 2, why: 'Весь текст о велосипеде Димы.' },
+  { s: 'Утром лиса вышла на охоту. Она долго бродила по лесу. Наконец лиса увидела в траве мышку. Но мышка быстро юркнула в норку.', o: ['Неудачная охота лисы', 'Норка', 'Лесные птицы'], ok: 0, why: 'Весь текст о том, как лиса охотилась, но мышка убежала.' },
+  { s: 'Наш класс готовился к празднику. Мы украсили зал шарами и гирляндами. Девочки разучили песню, а мальчики — стихи. Праздник получился весёлым.', o: ['Шары', 'Как мы готовились к празднику', 'Песня'], ok: 1, why: 'Весь текст о том, как класс готовился к празднику.' },
+  { s: 'Ночью в лесу тихо. Звери спят в своих норах и гнёздах. Только сова не спит. Она летает над деревьями и ищет добычу.', o: ['Гнёзда', 'Утро в деревне', 'Ночной лес'], ok: 2, why: 'Весь текст о том, что происходит в лесу ночью.' },
+  { s: 'Таня нашла на улице замёрзшего воробья. Она принесла его домой и согрела. Воробей поклевал крошки и повеселел. Утром Таня выпустила его на волю.', o: ['Таня спасла воробья', 'Крошки', 'Весенние ручьи'], ok: 0, why: 'Весь текст о том, как Таня спасла воробья.' },
+];
+/* 3. Типы текстов */
+const KIND = {
+  pov: { n: 'Повествование', q: 'Что произошло?', ok: 'Это повествование: текст рассказывает, что произошло — сначала, потом, в конце.', hint: 'Здесь события идут друг за другом: что было сначала, что потом. Спроси: что произошло?' },
+  opis: { n: 'Описание', q: 'Какой? Какая?', ok: 'Это описание: текст рассказывает, какой предмет.', hint: 'Здесь ничего не происходит. Текст рассказывает, какой предмет. Спроси: какой? какая?' },
+  rass: { n: 'Рассуждение', q: 'Почему?', ok: 'Это рассуждение: текст объясняет, почему так бывает. В нём есть слова «потому что», «поэтому».', hint: 'Найди в тексте слова «почему», «потому что», «поэтому». Текст объясняет причину.' },
+};
+const TYPES = [
+  { s: 'Утром Миша пошёл на речку. Он закинул удочку и стал ждать. Вдруг поплавок дёрнулся. Миша потянул леску и вытащил большого окуня.', k: 'pov' },
+  { s: 'Вова сделал бумажный кораблик. Он пустил его в весенний ручеёк. Кораблик поплыл быстро-быстро. Вова бежал рядом и смеялся.', k: 'pov' },
+  { s: 'Однажды Лена пекла с бабушкой пирожки. Сначала они замесили тесто и раскатали его. Потом положили начинку из яблок. Скоро по всему дому запахло вкусными пирожками.', k: 'pov' },
+  { s: 'У нас живёт кот Барсик. Он большой и пушистый. Шёрстка у Барсика серая, с белыми пятнами. Глаза у него зелёные, а хвост длинный и мягкий.', k: 'opis' },
+  { s: 'Берёза — красивое дерево. Ствол у неё белый, с чёрными пятнышками. Ветки тонкие и гибкие. Листья маленькие, зелёные, с резными краями.', k: 'opis' },
+  { s: 'Осенью в лесу красиво. Листья у клёна жёлтые и красные. Рябина стоит в ярких красных бусах. Под ногами лежит пёстрый ковёр из листьев.', k: 'opis' },
+  { s: 'Почему зимой нельзя ломать ветки у деревьев? Потому что зимой деревья спят. Сломанная ветка не заживёт до весны. Поэтому дерево может заболеть.', k: 'rass' },
+  { s: 'Почему нужно мыть руки перед едой? Потому что на руках много невидимых микробов. Вместе с едой они могут попасть в рот. Поэтому руки надо мыть с мылом.', k: 'rass' },
+  { s: 'Почему осенью птицы улетают на юг? Потому что зимой им нечего есть. Насекомые прячутся, а реки и озёра замерзают. Поэтому птицы летят туда, где тепло и много корма.', k: 'rass' },
+  { s: 'Мы с мамой пошли в зоопарк. Сначала мы посмотрели на слонов. Потом покормили козлят. А в конце долго смеялись у клетки с обезьянами.', k: 'pov' },
+  { s: 'Утром Костя проспал. Он быстро умылся и оделся. Костя так спешил в школу, что потерял шапку. Но на урок он всё-таки успел.', k: 'pov' },
+  { s: 'Кошка Мурка нашла в сарае мышиную норку. Она долго сидела у норки и ждала. Наконец из норки выглянула мышка. Мурка прыгнула, но мышка успела спрятаться.', k: 'pov' },
+  { s: 'Весной папа принёс домой семена. Мы посадили их в горшочки и поставили на окно. Через неделю появились зелёные ростки. Летом мы пересадили рассаду на огород.', k: 'pov' },
+  { s: 'Вечером к нам пришли гости. Мама накрыла на стол. Мы пили чай с пирогом и пели песни. Гости ушли домой только поздно вечером.', k: 'pov' },
+  { s: 'Ёжик маленький и колючий. Спинка у него покрыта иголками. Носик острый и чёрный, а глазки похожи на бусинки. Лапки у ёжика короткие и быстрые.', k: 'opis' },
+  { s: 'У Лены новая кукла. У неё голубые глаза и длинные светлые волосы. На кукле нарядное розовое платье. Туфельки у неё маленькие и блестящие.', k: 'opis' },
+  { s: 'Зимний лес очень красивый. Ёлки стоят в белых шубах. Ветки берёз покрыты пушистым инеем. Снег вокруг чистый и блестящий.', k: 'opis' },
+  { s: 'Наш класс светлый и просторный. Окна в нём большие и широкие. На стенах висят яркие плакаты. На подоконниках стоят зелёные цветы.', k: 'opis' },
+  { s: 'Белка — красивый зверёк. Шубка у неё рыжая и пушистая. Хвост большой, а на ушках кисточки. Глазки у белки чёрные и блестящие.', k: 'opis' },
+  { s: 'Почему зимой зайцы белые? Потому что зимой кругом лежит белый снег. На снегу белого зайца трудно заметить. Поэтому лиса и волк не могут его найти.', k: 'rass' },
+  { s: 'Почему нельзя шуметь в лесу? Потому что лес — дом для зверей и птиц. Громкие звуки пугают их. Поэтому в лесу нужно вести себя тихо.', k: 'rass' },
+  { s: 'Почему нужно чистить зубы? Потому что на зубах остаются кусочки еды. Из-за них зубы начинают болеть. Поэтому зубы надо чистить утром и вечером.', k: 'rass' },
+  { s: 'Почему весной тает снег? Потому что солнце светит ярче и греет сильнее. Под тёплыми лучами снег становится мокрым и тает. Поэтому весной по улицам бегут ручьи.', k: 'rass' },
+  { s: 'Почему надо беречь книги? Потому что книги учат нас многому. Над каждой книгой трудились многие люди. Поэтому книги нельзя рвать и пачкать.', k: 'rass' },
+];
+/* 4. Части текста: p — начало, основная часть, концовка */
+const PNAME = ['Начало', 'Основная часть', 'Концовка'];
+const PARTS = [
+  { p: ['Весной мы с папой решили сделать скворечник.', 'Мы выпилили дощечки, сколотили домик и прорезали в нём круглое окошко. Папа повесил скворечник на старую берёзу у дома.', 'Скоро в нашем домике поселились весёлые скворцы.'] },
+  { p: ['Зимой во дворе нашей школы залили каток.', 'После уроков ребята надевают коньки и катаются до самого вечера. Малыши учатся стоять на льду, а старшие играют в хоккей.', 'Все в нашей школе очень любят каток!'] },
+  { p: ['Однажды бабушка принесла домой маленького котёнка.', 'Котёнок был совсем крошечный и жалобно пищал. Мы налили ему тёплого молока и устроили мягкую постельку в коробке.', 'Теперь Пушок вырос и стал нашим лучшим другом.'] },
+  { p: ['В воскресенье мы с дедушкой ходили в лес за грибами.', 'Сначала нам попадались только сыроежки. Потом под старой берёзой мы нашли целую семью подберёзовиков. А у самой тропинки дедушка заметил крепкий белый гриб.', 'Домой мы вернулись с полной корзиной.'] },
+  { p: ['Скоро у мамы день рождения.', 'Мы с сестрой решили сделать ей открытку. Я нарисовал букет цветов, а сестра написала поздравление.', 'Мама обрадовалась подарку и крепко нас обняла.'] },
+  { p: ['Летом мы с папой ездили на рыбалку.', 'Мы встали рано утром и пришли к озеру. Папа научил меня насаживать червяка. Скоро у меня клюнула первая рыбка!', 'Вечером мама сварила из нашего улова вкусную уху.'] },
+  { p: ['Зимой выпало много снега.', 'Мы с друзьями вышли во двор и слепили большого снеговика. Вместо носа у него была морковка, а вместо глаз — угольки.', 'Снеговик простоял во дворе до самой весны.'] },
+  { p: ['На день рождения мне подарили щенка.', 'Щенок был рыжий, с белым пятном на лбу. Я назвал его Дружком. Мы вместе гуляли, играли в мяч и бегали наперегонки.', 'Теперь Дружок — мой самый верный друг.'] },
+  { p: ['В субботу мы всей семьёй ходили в цирк.', 'Сначала выступали весёлые клоуны. Потом на арену вышли дрессированные собачки. А в конце фокусник достал из шляпы живого кролика.', 'Домой мы вернулись довольные и счастливые.'] },
+  { p: ['Зимой в нашем парке открылась птичья столовая.', 'Ребята из нашего класса сделали кормушки и развесили их на деревьях. Каждый день мы приносим птицам семечки и крошки.', 'Теперь птицы не голодают даже в сильные морозы.'] },
+  { p: ['Перед Новым годом папа принёс домой пушистую ёлку.', 'Мы с сестрой достали коробку с игрушками. Мы повесили на ёлку шары, гирлянды и серебристый дождик. На макушку папа надел красную звезду.', 'Вечером ёлка засверкала огоньками, и в доме стало празднично.'] },
+  { p: ['Весной бабушка посадила на огороде морковь и огурцы.', 'Всё лето мы помогали ей: поливали грядки и пололи сорняки. Огурцы росли быстро, а морковка пряталась в земле.', 'Осенью мы собрали большой урожай.'] },
+];
+const PART_OK = ['Это начало: с него начинается рассказ.', 'Это основная часть: в ней рассказано самое главное.', 'Это концовка: она завершает рассказ — чем всё закончилось.'];
+const PART_HINT = ['Подумай ещё! Эта часть стоит первой: с неё начинается рассказ.', 'Подумай ещё! Эта часть стоит в середине: в ней рассказано самое главное.', 'Подумай ещё! Эта часть стоит последней: чем всё закончилось?'];
+const ORDER_HINT = ['Сначала найди начало: с чего начинается рассказ?', 'Теперь найди основную часть: что было дальше, самое главное?', 'Осталась концовка: чем всё закончилось?'];
+
+const MODES = {
+  text: { n: 'Текст или нет?', prompt: 'Прочитай. Это текст или просто предложения?' },
+  title: { n: 'Заголовок', prompt: 'Прочитай текст. Какой заголовок подходит лучше всего?' },
+  type: { n: 'Типы текстов', prompt: 'Прочитай текст. Какой это текст: повествование, описание или рассуждение?' },
+  parts: { n: 'Части текста', prompt: '' },
+};
+const ORDER = ['text', 'title', 'type', 'parts'];
+
+/* ================= помощники ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const OWL = `<svg class="owl" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 18 L20 6 L26 15 Q32 12 38 15 L44 6 L50 18 Q56 30 54 44 Q50 60 32 60 Q14 60 10 44 Q8 30 14 18Z" fill="#8a5a3c"/><ellipse cx="32" cy="44" rx="13" ry="13" fill="#e9c9a0"/><circle cx="23" cy="28" r="9" fill="#fff"/><circle cx="41" cy="28" r="9" fill="#fff"/><circle cx="24" cy="29" r="4.5" fill="#1d2a4a"/><circle cx="40" cy="29" r="4.5" fill="#1d2a4a"/><circle cx="25.5" cy="27.5" r="1.5" fill="#fff"/><circle cx="41.5" cy="27.5" r="1.5" fill="#fff"/><path d="M29 35 L35 35 L32 41Z" fill="#f2a530"/><path d="M22 46 q4 3 8 0 M34 46 q4 3 8 0 M28 52 q4 3 8 0" stroke="#c9a37a" stroke-width="2" fill="none"/></svg>`;
+
+const S = { mode: 'text', tasks: [], i: 0, score: 0, res: [], first: true, solved: false, sound: true, placed: [], wrongPart: null };
+
+/* ================= раунд ================= */
+/* в каждом раунде — новые тексты: пока не пройдены все тексты вкладки, они не повторяются */
+const seen = {};
+function fresh(key, list, n) {
+  const s = seen[key] || (seen[key] = new Set());
+  let pool = list.filter(x => !s.has(x));
+  if (pool.length < n) { s.clear(); pool = list.slice(); }
+  const out = shuffle(pool).slice(0, n); out.forEach(x => s.add(x)); return out;
+}
+function makeRound() {
+  const m = S.mode;
+  if (m === 'text') { const t = fresh('text+', TEXTS.filter(x => x.text), 3), n = fresh('text-', TEXTS.filter(x => !x.text), 3); S.tasks = shuffle([...t, ...n]).map(it => ({ k: 'text', it })); }
+  if (m === 'title') S.tasks = fresh('title', TITLES, 6).map(it => ({ k: 'title', it, o: shuffle(it.o.map((t, j) => ({ t, ok: j === it.ok }))) }));
+  if (m === 'type') S.tasks = shuffle(['pov', 'opis', 'rass'].flatMap(k => fresh('type' + k, TYPES.filter(x => x.k === k), 2))).map(it => ({ k: 'type', it }));
+  if (m === 'parts') {
+    const ps = fresh('parts', PARTS, 6), w = shuffle([0, 1, 2]);
+    S.tasks = [0, 1, 2, 3, 4, 5].map(j => j % 2 === 0 ? { k: 'which', it: ps[j / 2], part: w[j / 2] } : { k: 'order', it: ps[3 + (j - 1) / 2], mix: shuffle([0, 1, 2]) });   // шесть разных текстов
+    // перемешанные части не должны случайно оказаться по порядку
+    S.tasks.forEach(t => { if (t.k === 'order' && t.mix.join() === '0,1,2') t.mix = [2, 0, 1]; });
+  }
+  S.i = 0; S.score = 0; S.res = [];
+  $('#win').hidden = true;
+  startTask();
+}
+function startTask() { S.first = true; S.solved = false; S.placed = []; S.wrongPart = null; render(); }
+
+/* ================= отрисовка ================= */
+function render() {
+  const t = S.tasks[S.i], N = S.tasks.length;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.m === S.mode));
+  $('#prompt').textContent = t.k === 'which' ? 'Прочитай текст. Какая часть текста выделена?' : t.k === 'order' ? 'Части текста перепутались! Нажимай на них по порядку: начало, основная часть, концовка.' : MODES[S.mode].prompt;
+  $('#count').textContent = `${S.i + 1} из ${N}`;
+  $('#dots').innerHTML = S.tasks.map((_, j) => `<span class="dot ${S.res[j] === true ? 'ok' : S.res[j] === false ? 'no' : j === S.i ? 'cur' : ''}"></span>`).join('');
+  drawSheet();
+  drawActions();
+  fit();
+}
+function drawSheet() {
+  const t = S.tasks[S.i], sh = $('#sheet');
+  if (t.k === 'text' || t.k === 'type') sh.innerHTML = `<div class="in"><p>${esc(t.it.s)}</p></div>`;
+  if (t.k === 'title') { const got = S.solved ? t.o.find(x => x.ok).t : null;
+    sh.innerHTML = `<div class="in"><div class="ttl">${got ? `<span class="got">${esc(got)}</span>` : '<span class="blank" aria-label="заголовок"> </span>'}</div><p>${esc(t.it.s)}</p></div>`; }
+  if (t.k === 'which') sh.innerHTML = `<div class="in">${t.it.p.map((x, j) => `<p>${j === t.part ? `<mark>${esc(x)}</mark>` : esc(x)}</p>`).join('')}</div>`;
+  if (t.k === 'order') {
+    /* собранные части — по порядку и с подписью; остальные — перемешанные карточки */
+    const left = t.mix.filter(j => !S.placed.includes(j));
+    sh.innerHTML = `<div class="parts">${S.placed.map((j, n) => `<div class="part done"><span class="n">${n + 1}</span><span class="tx"><span class="tag">${PNAME[j]}</span>${esc(t.it.p[j])}</span></div>`).join('')}${left.map(j => `<button class="part${S.wrongPart === j ? ' bad' : ''}" data-part="${j}"><span class="n">?</span><span class="tx">${esc(t.it.p[j])}</span></button>`).join('')}</div>`;
+  }
+}
+const nextLabel = () => S.i + 1 < S.tasks.length ? 'Дальше' : 'Итог';
+function drawActions() {
+  const t = S.tasks[S.i], a = $('#actions');
+  let h = '';
+  if (t.k === 'text') h = [['Это текст', true], ['Это не текст', false]].map(([n, v]) => `<button class="btn" data-a="${v}">${n}</button>`).join('');
+  if (t.k === 'title') h = t.o.map((x, j) => `<button class="btn" data-a="${j}">«${esc(x.t)}»</button>`).join('');
+  if (t.k === 'type') h = Object.entries(KIND).map(([k, x]) => `<button class="btn" data-a="${k}">${x.n}<small>${x.q}</small></button>`).join('');
+  if (t.k === 'which') h = PNAME.map((n, j) => `<button class="btn" data-a="${j}">${n}</button>`).join('');
+  a.innerHTML = h + (S.solved ? `<button class="btn main" id="next">${nextLabel()}</button>` : '');
+  if (t.k === 'order' && !S.solved) $('#fb').innerHTML || say(ORDER_HINT[0]);
+}
+function say(html, cls) { $('#fb').innerHTML = `${OWL}<div>${cls ? `<span class="badge ${cls}">${cls === 'ok' ? 'Верно!' : 'Подумай ещё'}</span><br>` : ''}${html}</div>`; }
+
+/* ================= ответы ================= */
+function right(msg) {
+  S.solved = true; if (S.first) S.score++; S.res[S.i] = S.res[S.i] ?? true;
+  say(esc(msg), 'ok'); beep(true); fireworks(3);
+}
+function wrong(btn, msg) {
+  S.first = false; S.res[S.i] = false;
+  if (btn) { btn.classList.remove('bad'); void btn.offsetWidth; btn.classList.add('bad'); btn.disabled = true; }
+  say(esc(msg), 'no'); beep(false);
+  $('#dots').children[S.i].className = 'dot no';
+}
+function answer(btn) {
+  const t = S.tasks[S.i], v = btn.dataset.a; if (S.solved) return;
+  let ok = false, okMsg = '', badMsg = '';
+  if (t.k === 'text') {
+    ok = String(t.it.text) === v;
+    okMsg = t.it.text ? `Все предложения рассказывают ${t.it.about} и связаны по смыслу. Это текст.` : `Предложения говорят о разном: ${t.it.about}. Они не связаны по смыслу — это не текст.`;
+    badMsg = t.it.text ? `Все предложения рассказывают ${t.it.about}. Они связаны по смыслу.` : `О чём здесь говорится? ${t.it.about[0].toUpperCase() + t.it.about.slice(1)} — каждое предложение о своём.`;
+  }
+  if (t.k === 'title') { ok = t.o[+v].ok; okMsg = `${t.it.why} Заголовок «${t.o.find(x => x.ok).t}» подходит лучше всего.`; badMsg = 'Заголовок должен подходить ко всему тексту, а не к одному предложению. О чём весь текст?'; }
+  if (t.k === 'type') { ok = v === t.it.k; okMsg = KIND[t.it.k].ok; badMsg = KIND[t.it.k].hint; }
+  if (t.k === 'which') { ok = +v === t.part; okMsg = PART_OK[t.part]; badMsg = PART_HINT[t.part]; }
+  if (ok) {
+    right(okMsg);
+    document.querySelectorAll('#actions .btn').forEach(b => { b.disabled = true; b.classList.remove('bad'); });
+    btn.classList.add('ok');
+    if (t.k === 'title') drawSheet();
+    $('#actions').insertAdjacentHTML('beforeend', `<button class="btn main" id="next">${nextLabel()}</button>`);
+    $('#dots').children[S.i].className = `dot ${S.res[S.i] ? 'ok' : 'no'}`;
+    fit(); $('#next').focus({ preventScroll: true });
+  } else { wrong(btn, badMsg); fit(); }
+}
+function placePart(j) {
+  const t = S.tasks[S.i]; if (S.solved) return;
+  const need = S.placed.length;
+  if (j === need) {
+    S.placed.push(j); S.wrongPart = null;
+    if (S.placed.length === 3) {
+      drawSheet(); right('Текст собран: начало, основная часть, концовка. Каждая часть пишется с красной строки.');
+      $('#actions').innerHTML = `<button class="btn main" id="next">${nextLabel()}</button>`;
+      $('#dots').children[S.i].className = `dot ${S.res[S.i] ? 'ok' : 'no'}`;
+      fit(); $('#next').focus({ preventScroll: true }); return;
+    }
+    say(`<span class="badge ok">Верно!</span><br>${esc(PNAME[j])}. ${esc(ORDER_HINT[need + 1])}`); beep(true); fireworks(1);
+    drawSheet(); fit();
+  } else {
+    S.wrongPart = j; drawSheet();
+    wrong(null, `Это ${PNAME[j].toLowerCase()}, а не ${['начало', 'основная часть', 'концовка'][need]}. ${ORDER_HINT[need]}`);
+    fit();
+  }
+}
+function next() {
+  if (S.i + 1 < S.tasks.length) { S.i++; startTask(); return; }
+  finishRound();
+}
+function finishRound() {
+  const N = S.tasks.length, k = S.score, st = k >= N - 0 ? 3 : k >= N - 2 ? 2 : 1;
+  $('#wok').textContent = k === N ? 'Отлично!' : k >= N - 2 ? 'Молодец!' : 'Хорошо!';
+  $('#stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('#wsub').textContent = `Верно с первого раза: ${k} из ${N}`;
+  const nx = ORDER[(ORDER.indexOf(S.mode) + 1) % ORDER.length];
+  $('#wbtns').innerHTML = `<button class="btn" id="again">Ещё раз</button><button class="btn main" id="tonext">Дальше: «${MODES[nx].n}»</button>`;
+  $('#tonext').dataset.m = nx;
+  $('#win').hidden = false; $('#tonext').focus({ preventScroll: true });
+  fireworks(14, true); fanfare();
+}
+
+/* ================= размер текста: как можно крупнее, чтобы было видно с последней парты ================= */
+function fit() {
+  const sh = $('#sheet'), side = getComputedStyle($('.task')).display === 'grid' && getComputedStyle($('.task')).gridTemplateColumns.split(' ').length > 1;
+  const top = sh.getBoundingClientRect().top + window.scrollY;
+  const inner = sh.firstElementChild; if (!inner) return;
+  if (!side) {   /* телефон: размер по ширине, лист растёт вниз */
+    const fsz = Math.max(19, Math.min(30, sh.clientWidth / 18)); sh.style.setProperty('--fs', fsz + 'px'); sh.style.minHeight = ''; return;
+  }
+  const avail = Math.max(260, window.innerHeight - top - 16);
+  sh.style.minHeight = avail + 'px';
+  let lo = 18, hi = Math.min(220, window.innerHeight / 7);
+  const fits = f => { sh.style.setProperty('--fs', f + 'px'); return sh.scrollHeight <= avail + 1 && inner.offsetHeight + f * 1.4 <= avail; };
+  if (!fits(lo)) return;
+  for (let n = 0; n < 16; n++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  sh.style.setProperty('--fs', lo + 'px');
+}
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); sizeFx(); }, 80); });
+document.fonts && document.fonts.ready.then(fit);
+
+/* ================= звук ================= */
+let ac;
+const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+function tone(f0, f1, dur, type, vol, when) {
+  const a = audio(); if (!a) return; const t0 = a.currentTime + (when || 0), o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function beep(ok) { if (!S.sound) return; ok ? (tone(660, 660, 0.12, 'triangle', 0.18), tone(880, 880, 0.2, 'triangle', 0.18, 0.12)) : tone(240, 160, 0.3, 'sawtooth', 0.08); }
+function boom() {
+  if (!S.sound) return; const a = audio(); if (!a) return;
+  const n = a.sampleRate * 0.5, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 900 + Math.random() * 600; g.gain.value = 0.22;
+  src.connect(f).connect(g).connect(a.destination); src.start();
+}
+function whistle() { if (S.sound) tone(500 + Math.random() * 200, 1400 + Math.random() * 300, 0.45, 'sine', 0.035); }
+function fanfare() { if (!S.sound) return; [[523, 0], [659, 0.14], [784, 0.28], [1047, 0.46]].forEach(([f, w]) => tone(f, f, 0.32, 'triangle', 0.16, w)); }
+
+/* ================= фейерверк ================= */
+const fx = $('#fx'), cx = fx.getContext('2d'); let W = 0, H = 0, rockets = [], sparks = [], raf = 0, last = 0;
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sizeFx() { const d = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight; fx.width = W * d; fx.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+sizeFx();
+const COLORS = [[255, 82, 82], [255, 196, 0], [64, 196, 255], [118, 255, 3], [234, 128, 252], [255, 145, 0], [0, 230, 118], [255, 64, 129]];
+function fireworks(n, big) {
+  for (let i = 0; i < n; i++) {
+    const delay = big ? i * 180 + Math.random() * 120 : i * 220;
+    setTimeout(() => {
+      const x = W * (0.12 + Math.random() * 0.76);
+      rockets.push({ x, y: H + 8, vx: (Math.random() - 0.5) * 1.2, vy: -(H * 0.0135 + Math.random() * H * 0.004), ty: H * (0.12 + Math.random() * (big ? 0.4 : 0.3)), c: COLORS[Math.floor(Math.random() * COLORS.length)], big });
+      whistle(); run();
+    }, delay);
+  }
+}
+function burst(r) {
+  const n = calm ? 24 : r.big ? 90 : 70, c2 = COLORS[Math.floor(Math.random() * COLORS.length)];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.2, sp = (r.big ? 3.2 : 2.6) + Math.random() * (r.big ? 3.8 : 3) + H * 0.0015;
+    sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: 0.010 + Math.random() * 0.012, c: Math.random() < 0.7 ? r.c : c2 });
+  }
+  boom();
+}
+function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+function frame(now) {
+  const k = Math.min(3, (now - last) / 16.7); last = now;
+  cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
+  rockets = rockets.filter(r => {
+    r.x += r.vx * k; r.y += r.vy * k; r.vy += 0.12 * k;
+    cx.fillStyle = 'rgba(255,240,200,.95)'; cx.beginPath(); cx.arc(r.x, r.y, 3, 0, 7); cx.fill();
+    cx.fillStyle = 'rgba(255,200,120,.35)'; cx.beginPath(); cx.arc(r.x - r.vx * 2, r.y - r.vy * 2, 2, 0, 7); cx.fill();
+    if (r.y <= r.ty || r.vy >= -1) { burst(r); return false; } return true;
+  });
+  sparks = sparks.filter(s => {
+    s.px = s.x; s.py = s.y; s.x += s.vx * k; s.y += s.vy * k; s.vx *= Math.pow(0.97, k); s.vy = s.vy * Math.pow(0.97, k) + 0.07 * k; s.life -= s.decay * k;
+    if (s.life <= 0) return false;
+    cx.strokeStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${Math.min(1, s.life * 1.3)})`; cx.lineWidth = 2.6; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(s.px - s.vx * 2, s.py - s.vy * 2); cx.lineTo(s.x, s.y); cx.stroke(); return true;
+  });
+  cx.globalCompositeOperation = 'source-over';
+  if (rockets.length || sparks.length) raf = requestAnimationFrame(frame); else { raf = 0; cx.clearRect(0, 0, W, H); }
+}
+
+/* ================= кнопки ================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('tab')) { S.mode = b.dataset.m; $('#fb').innerHTML = ''; return makeRound(); }
+  if (b.id === 'rl') return $('#rules').showModal();
+  if (b.id === 'rlx') return $('#rules').close();
+  if (b.id === 'snd') { S.sound = !S.sound; b.setAttribute('aria-pressed', S.sound); return; }
+  if (b.id === 'fs') { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (err) {} return; }
+  if (b.id === 'next') { $('#fb').innerHTML = ''; return next(); }
+  if (b.id === 'again') { $('#fb').innerHTML = ''; return makeRound(); }
+  if (b.id === 'tonext') { S.mode = b.dataset.m; $('#fb').innerHTML = ''; return makeRound(); }
+  if (b.dataset.part !== undefined) return placePart(+b.dataset.part);
+  if (b.dataset.a !== undefined && b.closest('#actions')) return answer(b);
+});
+$('#rules').addEventListener('click', e => { if (e.target === $('#rules')) $('#rules').close(); });
+$('#win').addEventListener('click', e => { if (e.target === $('#win')) $('#win').hidden = true; });   // нажали мимо карточки — закрыть
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#win').hidden) { $('#win').hidden = true; } });
+document.addEventListener('fullscreenchange', () => setTimeout(fit, 120));
+
+makeRound();
+}
+</script>
+</body>
+</html>
